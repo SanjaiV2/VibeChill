@@ -4,6 +4,7 @@ var target: Node3D
 var yaw := 0.0
 var pitch := -.16
 var dist := 5.2
+var near_d := 5.0
 var focus := Vector3.ZERO
 func _ready() -> void:
 	fov = 48; near = .08; far = 5000
@@ -14,8 +15,13 @@ func snap() -> void: focus = target.position + Vector3.UP * 1.0; tick(0)
 func tick(dt: float) -> void:
 	focus = focus.lerp(target.position + Vector3.UP * 1.0, 1 - exp(-dt * 9))
 	var d := Vector3(0, 0, 1).rotated(Vector3.RIGHT, pitch).rotated(Vector3.UP, yaw)
-	var p := focus + d * dist
-	p.y = maxf(p.y, world.height(p.x, p.z) + .45)
+	var free := dist; var s := .5
+	while s < dist:
+		if world.blocked(focus + d * s): free = maxf(.7, s - .35); break
+		s += .3
+	near_d = minf(free, lerpf(near_d, free, 1 - exp(-dt * 4))) if dt > 0 else free
+	var p := focus + d * near_d
+	p.y = maxf(p.y, maxf(world.height(p.x, p.z, focus.y), world.water(p.x, p.z)) + .35)
 	position = p; look_at(focus)
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:

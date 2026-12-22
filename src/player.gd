@@ -14,8 +14,10 @@ func tick(dt: float, cam_yaw: float) -> void:
 	var top := 4.3 if Input.is_physical_key_pressed(KEY_SHIFT) or auto_run else 1.75
 	var want := dir * top
 	vel.x = lerpf(vel.x, want.x, 1 - exp(-dt * 8)); vel.z = lerpf(vel.z, want.z, 1 - exp(-dt * 8))
-	position.x += vel.x * dt; position.z += vel.z * dt
-	var h := world.height(position.x, position.z)
+	var was := position
+	position.x += vel.x * dt; position.z += vel.z * dt; position = world.collide(position, .22)
+	var h := world.height(position.x, position.z, position.y)
+	if h < world.water(position.x, position.z) - .55: position = was; vel *= .2; h = world.height(position.x, position.z, position.y)   # trop profond
 	position.y = lerpf(position.y, h, 1 - exp(-dt * 22)) if absf(position.y - h) < 2 else h
 	if dir != Vector3.ZERO: yaw = lerp_angle(yaw, atan2(dir.x, dir.z), 1 - exp(-dt * 9))
 	body.rotation.y = yaw

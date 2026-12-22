@@ -19,13 +19,13 @@ func _ready() -> void:
 	sun.directional_shadow_split_1 = .2
 	sun.directional_shadow_blend_splits = true
 	sun.shadow_bias = .04; sun.shadow_normal_bias = 1.2; sun.shadow_blur = .8
-	add_child(sun)
+	add_child(sun); get_viewport().size_changed.connect(_fit); _fit()
 	var sky := Sky.new(); var sm := ShaderMaterial.new(); sm.shader = load("res://shaders/sky.gdshader")
 	sky.sky_material = sm; sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL; sky.radiance_size = Sky.RADIANCE_SIZE_32
 	env.background_mode = Environment.BG_SKY; env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR; env.tonemap_exposure = .93
 	env.glow_enabled = true; env.glow_intensity = .55; env.glow_strength = 1.05; env.glow_bloom = .03
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN; env.glow_hdr_threshold = 1.0; env.glow_hdr_scale = 1.6
 	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_sky_affect = 0.0
@@ -34,6 +34,11 @@ func _ready() -> void:
 	var we := WorldEnvironment.new(); we.environment = env; add_child(we)
 	_make_clouds(); _make_mountains()
 	apply()
+
+## Sur un écran Retina, la 3D est calculée plus petit puis agrandie proprement : 60 images/s partout
+func _fit() -> void:
+	var v := get_viewport(); var px := float(DisplayServer.window_get_size().x * DisplayServer.window_get_size().y); var s := clampf(sqrt(1.75e6 / maxf(px, 1)), .5, 1.0)
+	v.scaling_3d_mode = Viewport.SCALING_3D_MODE_METALFX_SPATIAL if s < .99 else Viewport.SCALING_3D_MODE_BILINEAR; v.scaling_3d_scale = s
 
 func _make_clouds() -> void:
 	if not ResourceLoader.exists("res://assets/clouds.png"): return

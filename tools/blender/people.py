@@ -66,12 +66,12 @@ def person(name, H=1.2, heads=3.85, skin='#f7cfae', hair='#4a2f27', shirt='#fbf6
             patch(oval(s*ex - .045, ez - .105, .022, .026, 10), '#ffffff', .032)
             stroke([(s*ex + d, ez + .215 - 2.6*d*d - (.03 if d*s > .1 else 0)) for d in np.linspace(-.165, .165, 11)], .030, '#2a1712', .030)
         stroke([(s*ex + d, ez + .40 - 1.3*d*d - s*d*.10) for d in np.linspace(-.13, .13, 7)], .020, hair if not old else '#d8d2c8', .02)
-        patch(oval(s*.55, -.40, .12, .062), '#f3a58f', .010)
+        patch(oval(s*.55, -.40, .13, .066), '#ea8b78', .022)
         # oreilles
         M.ellipsoid(hc + np.array([s*hr*.93, hr*.06, -hr*.14]), (hr*.10, hr*.15, hr*.20), SK, 'head', 12, 8)
         if wrinkles: stroke([(s*(.60+.05*i), ez - .13 - .03*i) for i in range(4)], .010, '#d79a7c', .015)
     M.ellipsoid(face(0, -.33, -.01), (hr*.045, hr*.05, hr*.04), mul(SK, .93), 'head', 10, 8)
-    stroke([(d, -.555 + (2.6*d*d if smile else 0)) for d in np.linspace(-.12, .12, 9)], .017, '#9c4a3c', .018)
+    stroke([(d, -.555 + (2.6*d*d if smile else 0)) for d in np.linspace(-.12, .12, 9)], .024, '#8a3a30', .034)
 
     # ---- cheveux
     def hp(az, el, k=1.0):

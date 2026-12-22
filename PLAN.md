@@ -34,9 +34,9 @@ Une case est cochée seulement quand elle a été vérifiée dans le jeu qui tou
 - [x] Le petit garçon qui marche
 
 ### 2. Le monde infini
-- [ ] Morceaux générés à partir d'un seed, chargés autour du joueur
-- [ ] Rues pavées, maisons en bois, lanternes, rizières, collines, forêts
-- [ ] Rivières, mer, ponts, escaliers, torii
+- [x] Morceaux générés à partir d'un seed, chargés autour du joueur
+- [x] Rues pavées, maisons en bois, lanternes, rizières, collines, forêts
+- [x] Rivières, mer, ponts, escaliers, torii
 
 ### 3. L'ambiance
 - [ ] Cycle complet : lever, midi, coucher, nuit étoilée, fenêtres allumées

@@ -6,17 +6,31 @@ const TILE := 16.0
 var data: PackedFloat32Array        # (RES+3)² x 4
 var tiles: Array[MultiMeshInstance3D] = []
 var key: Vector2i
-var woods: Array[MultiMeshInstance3D] = []
-var is_far := false
 
-static func compute(gen, k: Vector2i) -> PackedFloat32Array:
+static func compute(gen: WorldGen, k: Vector2i, places: Array) -> PackedFloat32Array:
 	var n := RES + 3; var out := PackedFloat32Array(); out.resize(n * n * 4)
-	var step := SIZE / RES; var i := 0
+	var step := SIZE / RES; var i := 0; var c: WorldGen.Cell; var last := Vector2i(1 << 30, 0)
 	for z in n:
 		for x in n:
-			var s: Vector4 = gen.sample(k.x * SIZE + (x - 1) * step, k.y * SIZE + (z - 1) * step)
+			var wx := k.x * SIZE + (x - 1) * step; var wz := k.y * SIZE + (z - 1) * step
+			var id := gen.index(wx, wz)
+			if id != last: c = gen.cell(id); last = id
+			var s := gen.sample(wx, wz, c)
 			out[i] = s.x; out[i + 1] = s.y; out[i + 2] = s.z; out[i + 3] = s.w; i += 4
+	# Pas d'herbe sous les maisons ; des creux pour les flaques
+	for p in places:
+		for f in p.feet: _stamp(out, k, f[0], f[1], f[2], f[3], 1)
+		for f in p.puddles: _stamp(out, k, Vector2(f.x, f.y), 0.0, f.z, f.z, 3)
 	return out
+static func _stamp(out: PackedFloat32Array, k: Vector2i, c: Vector2, ry: float, hx: float, hz: float, ch: int) -> void:
+	var n := RES + 3; var rad := maxf(hx, hz) * 1.42 + 1.5; var o := Vector2(c.x - k.x * SIZE + 1, c.y - k.y * SIZE + 1)
+	if o.x < -rad or o.y < -rad or o.x > n + rad or o.y > n + rad: return
+	var cs := cos(ry); var sn := sin(ry)
+	for z in range(maxi(0, floori(o.y - rad)), mini(n - 1, ceili(o.y + rad)) + 1):
+		for x in range(maxi(0, floori(o.x - rad)), mini(n - 1, ceili(o.x + rad)) + 1):
+			var dx := x - o.x; var dz := z - o.y; var i := (z * n + x) * 4
+			if ch == 1: out[i + 1] = minf(out[i + 1], smoothstep(.0, 1.0, maxf(absf(dx * cs - dz * sn) - hx, absf(dx * sn + dz * cs) - hz)))
+			else: out[i + 3] = minf(out[i + 3], -smoothstep(hx * 1.25, hx * .45, sqrt(dx * dx + dz * dz * 1.7)))
 
 func setup(k: Vector2i, d: PackedFloat32Array, lib: GrassLib) -> void:
 	key = k; data = d
@@ -47,19 +61,7 @@ func setup(k: Vector2i, d: PackedFloat32Array, lib: GrassLib) -> void:
 			var f := MultiMeshInstance3D.new(); f.multimesh = lib.flowers; f.material_override = fm; f.position = t.position; f.cast_shadow = t.cast_shadow; f.custom_aabb = t.custom_aabb; f.visible = false
 			add_child(f); t.set_meta("f", f)
 
-## things : nom du modèle -> [Transform3D, Color, Transform3D, Color...]
-func scatter(things: Dictionary, lib: GrassLib) -> void:
-	for n in things:
-		var a: Array = things[n]; var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.mesh = lib.trees.meshes[n]; mm.instance_count = a.size() / 2
-		for i in mm.instance_count: mm.set_instance_transform(i, a[i * 2]); mm.set_instance_color(i, a[i * 2 + 1])
-		var m := MultiMeshInstance3D.new(); m.multimesh = mm; m.extra_cull_margin = 2.0; add_child(m); m.set_meta("n", n); woods.append(m)
-
 func update_grass(p: Vector3, lib: GrassLib) -> void:
-	var q := Vector2(maxf(absf(p.x - position.x - SIZE * .5) - SIZE * .5, 0), maxf(absf(p.z - position.z - SIZE * .5) - SIZE * .5, 0)).length()
-	var f := q > (44.0 if is_far else 52.0)
-	if f != is_far:
-		is_far = f
-		for w in woods: w.multimesh.mesh = (lib.trees.far if f else lib.trees.meshes)[w.get_meta("n")]; w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if q < 90 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for t in tiles:
 		var c := t.position + position + Vector3(TILE * .5, 0, TILE * .5)
 		var d := Vector2(c.x - p.x, c.z - p.z).length() - TILE * .7
