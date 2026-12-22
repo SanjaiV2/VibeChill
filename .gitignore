@@ -2,3 +2,10 @@
 .env
 .env.*
 !.env.example
+# Godot
+.godot/
+*.translation
+# Constructions et captures de travail
+/build/
+/shots/
+*.blend1
