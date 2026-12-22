@@ -217,8 +217,20 @@ def person(name, H=1.2, heads=3.85, skin='#f7cfae', hair='#4a2f27', shirt='#fbf6
         cam.location = (0, -5, H*.52); cam.rotation_euler = (math.pi/2, 0, 0)
         sc.render.filepath = os.path.join(sys.argv[-1], name + '.png'); bpy.ops.render.render(write_still=True)
 
+AD = dict(H=1.6, heads=5.3)
 CAST = {
     'boy': dict(pack='#9c4632'),
+    'enfant': dict(H=1.14, style='short', hair='#2c2322', shirt='#e8b84a', pants='#5a6b4a', shoes='#3f6fa0'),
+    'fille': dict(H=1.12, style='girl', hair='#6a3f2c', shirt='#fdf6ee', pants='#d8606a', shoes='#a33f3a', skirt=True),
+    'papi': dict(H=1.46, heads=4.8, style='bald', hair='#ece8e0', shirt='#7d8f86', pants='#6a5d52', shoes='#5a4636', sleeves='long', legs='long', old=True, wrinkles=True, skin='#f0c3a0'),
+    'mamie': dict(H=1.38, heads=4.6, style='bun', hair='#dcd8d4', shirt='#8a6f9c', pants='#6d5a80', shoes='#5a4636', sleeves='kimono', legs='kimono', old=True, wrinkles=True, apron='#f6f1e4', skin='#f2c8a8', girth=1.08),
+    'fermier': dict(**AD, style='short', hair='#2f2826', shirt='#5f82a8', pants='#4a5568', shoes='#3a4a3c', sleeves='long', legs='long', hat='cone', skin='#e2ac82', girth=1.05),
+    'fermiere': dict(H=1.52, heads=5.1, style='bun', hair='#3a2c28', shirt='#d98a78', pants='#5d6b58', shoes='#3a4a3c', sleeves='long', legs='long', hat='straw', apron='#efe6cf', skin='#eab892'),
+    'eleveur': dict(**AD, style='short', hair='#7a5236', shirt='#c9574a', pants='#46648a', shoes='#6b4a34', sleeves='long', legs='long', hat='straw', skin='#ecbd98', girth=1.14),
+    'marchand': dict(**AD, style='short', hair='#2a2322', shirt='#f7f2e6', pants='#3c4656', shoes='#3a3230', sleeves='short', legs='long', hat='towel', apron='#35507e', girth=1.12),
+    'marchande': dict(H=1.52, heads=5.1, style='bun', hair='#4a3026', shirt='#e6a9a0', pants='#5a4a58', shoes='#4a3530', sleeves='long', legs='long', apron='#fbf6ea'),
+    'pecheur': dict(**AD, style='short', hair='#8d8a86', shirt='#d9cfae', pants='#6d7a5a', shoes='#4a4038', sleeves='short', legs='long', hat='straw', skin='#dda77e'),
+    'glacier': dict(**AD, style='short', hair='#50382c', shirt='#8fd0d4', pants='#f3ecdc', shoes='#c9503f', sleeves='short', legs='long', hat='straw'),
 }
 if __name__ == '__main__':
     want = [a for a in sys.argv[sys.argv.index('--')+1:] if a in CAST] or list(CAST)

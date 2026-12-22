@@ -7,6 +7,9 @@ func _ready() -> void:
 	while Time.get_ticks_msec() - t0 < 20000:
 		await get_tree().process_frame
 		if m.world.pending.is_empty() and m.world.done.is_empty() and Time.get_ticks_msec() - t0 > 1500: break
+	if m.opt.has("use"):      # simule la touche E, puis attend
+		await get_tree().create_timer(.6).timeout; m.play.target = m.play.find(); print("cible : ", m.play.target.get("k", "rien")); m.play.use()
+		if m.opt.has("after"): await get_tree().create_timer(float(m.opt.after)).timeout
 	var load_ms := Time.get_ticks_msec() - t0
 	var times := PackedFloat32Array(); var last := Time.get_ticks_usec(); var stop := Time.get_ticks_msec() + int(float(m.opt.get("secs", "2.5")) * 1000)
 	while Time.get_ticks_msec() < stop:

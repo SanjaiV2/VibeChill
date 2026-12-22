@@ -32,7 +32,7 @@ func _ready() -> void:
 	env.fog_depth_curve = 1.15; env.fog_density = 1.0
 	env.adjustment_enabled = true; env.adjustment_saturation = 1.08; env.adjustment_contrast = 1.02
 	var we := WorldEnvironment.new(); we.environment = env; add_child(we)
-	_make_clouds(); _make_mountains()
+	_make_rain(); _make_clouds(); _make_mountains()
 	apply()
 
 ## Sur un écran Retina, la 3D est calculée plus petit puis agrandie proprement : 60 images/s partout
@@ -60,6 +60,11 @@ func _make_clouds() -> void:
 		m.extra_cull_margin = 200.0
 		add_child(m); clouds.append(m)
 
+func _make_rain() -> void:
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; var q := QuadMesh.new(); q.size = Vector2(.014, .9); mm.mesh = q; mm.instance_count = 4200; var r := RandomNumberGenerator.new()
+	for i in 4200: mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(r.randf(), r.randf(), r.randf()) * Vector3(26, 14, 26) - Vector3(13, 7, 13)))
+	streaks = MultiMeshInstance3D.new(); streaks.multimesh = mm; var m := ShaderMaterial.new(); m.shader = load("res://shaders/rain.gdshader"); streaks.material_override = m; streaks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; streaks.custom_aabb = AABB(Vector3(-14, -9, -14), Vector3(28, 18, 28)); streaks.visible = false; add_child(streaks)
+
 var ridges := MeshInstance3D.new()
 func _make_mountains() -> void:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := FastNoiseLite.new(); n.seed = 3; n.fractal_octaves = 5; n.fractal_gain = .42; n.frequency = .0016
@@ -68,13 +73,18 @@ func _make_mountains() -> void:
 		for i in seg:
 			for q in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
 				var a: float = TAU * ((i + q[0]) % seg) / seg; var x := cos(a) * rad; var z := sin(a) * rad
-				var y := maxf(.12, .42 + n.get_noise_3d(x, z, l * 900.0) * 1.35) * hh
+				var y := maxf(.12, .42 + n.get_noise_3d(x, z, l * 900.0) * 1.35) * hh * (1.0 - .86 * smoothstep(.45, .93, cos(a)))
 				st.set_color(Color(l * .5, 0, 0)); st.set_uv(Vector2(a / TAU, q[1])); st.add_vertex(Vector3(x, y if q[1] else -90.0, z))
 	ridges.mesh = st.commit(); var m := ShaderMaterial.new(); m.shader = load("res://shaders/mountain.gdshader"); ridges.material_override = m
 	ridges.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ridges.extra_cull_margin = 3000; add_child(ridges)
 
+var clock := 0.0; var weather := FastNoiseLite.new(); var auto_weather := true; var target := 0.0; var streaks: MultiMeshInstance3D
 func _process(dt: float) -> void:
-	hour = fposmod(hour + speed * dt, 24.0)
+	hour = fposmod(hour + speed * dt, 24.0); clock += speed * dt
+	if auto_weather: target = smoothstep(.24, .42, weather.get_noise_1d(clock * 14.0))
+	rain = move_toward(rain, target, dt * .07); wet = move_toward(wet, 1.0 if rain > .15 else 0.0, dt * (.09 if rain > .15 else .012))
+	_rs.global_shader_parameter_set("g_wind", .85 + .5 * weather.get_noise_1d(clock * 60.0 + 900.0) + rain * .6)
+	if streaks: streaks.visible = rain > .03; streaks.global_position = cam.global_position.snappedf(1.0); (streaks.material_override as ShaderMaterial).set_shader_parameter("origin", streaks.global_position); streaks.multimesh.visible_instance_count = int(streaks.multimesh.instance_count * rain)
 	for c in clouds: c.set_meta("a", c.get_meta("a") + c.get_meta("v") * dt)
 	apply()
 
@@ -113,7 +123,7 @@ func apply() -> void:
 	_rs.global_shader_parameter_set("g_night", night)
 	_rs.global_shader_parameter_set("g_rain", rain); _rs.global_shader_parameter_set("g_wet", wet)
 	if cam:
-		ridges.global_position = Vector3(cam.global_position.x, 0, cam.global_position.z)
+		ridges.rotation.y = azimuth; ridges.global_position = Vector3(cam.global_position.x, 0, cam.global_position.z)
 		for c in clouds:
 			var a: float = c.get_meta("a"); var r: float = c.get_meta("d")
 			var o := Vector3(cos(a) * r, c.get_meta("y"), sin(a) * r)

@@ -11,6 +11,7 @@ const GREENS := [Color(.17, .42, .10), Color(.25, .50, .10), Color(.10, .33, .10
 
 static func make(gen: WorldGen, k: Vector2i) -> Data:
 	var p := PlaceGen.new(); p.g = gen; p.c = gen.cell(k); p.d.cell = p.c; p.r.seed = hash([gen.code, k.x, k.y])
+	if p.c.secret in ["esprit", "chats"]: p.taken.append([p.c.c + Vector2(17, -13), 6.0])
 	p.roads(); p.call(p.c.type); p.secret(); p.puddles(); return p.d
 
 func h(x: float, z: float) -> float: return g.sample(x, z).x

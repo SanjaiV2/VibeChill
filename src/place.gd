@@ -32,6 +32,11 @@ static func load_lib(t: TreeLib) -> void:
 	rice_mm = MultiMesh.new(); rice_mm.transform_format = MultiMesh.TRANSFORM_3D; rice_mm.mesh = am; var N := 54; rice_mm.instance_count = N * N; var k := 0
 	for a in N: for b in N: rice_mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * r.randf_range(.85, 1.15)), Vector3(lerpf(-13.7, 13.7, a / (N - 1.0)) + r.randf_range(-.08, .08), 0, lerpf(-13.7, 13.7, b / (N - 1.0)) + r.randf_range(-.08, .08)))); k += 1
 
+static func prop(n: String, tint := Color(0, 0, 0, 0)) -> MeshInstance3D:
+	var m := MeshInstance3D.new(); m.mesh = lib[n]; var mt := prop_mat
+	if tint.a > .5: mt = prop_mat.duplicate(); mt.set_shader_parameter("tint2", tint)
+	m.material_override = mt; return m
+
 func setup(data: PlaceGen.Data) -> void:
 	d = data
 	for m in d.inst:

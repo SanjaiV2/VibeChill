@@ -69,6 +69,7 @@ func update_grass(p: Vector3, lib: GrassLib) -> void:
 		t.visible = l >= 0; t.get_meta("f").visible = d < 62
 		if l >= 0 and t.multimesh != lib.levels[l]: t.multimesh = lib.levels[l]
 
+func surface(x: float, z: float) -> Vector4: var n := RES + 3; var a := (clampi(roundi((z - position.z) / SIZE * RES) + 1, 0, n - 1) * n + clampi(roundi((x - position.x) / SIZE * RES) + 1, 0, n - 1)) * 4; return Vector4(data[a], data[a + 1], data[a + 2], data[a + 3])
 func height(x: float, z: float) -> float:
 	var fx := clampf(x - position.x, 0, SIZE - .001) / SIZE * RES + 1.0; var fz := clampf(z - position.z, 0, SIZE - .001) / SIZE * RES + 1.0
 	var ix := int(fx); var iz := int(fz); var n := RES + 3

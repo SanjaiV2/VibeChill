@@ -40,7 +40,8 @@ void fragment() {
 	}
 	// Mouillé : couleurs profondes, reflets du ciel, flaques
 	float bare = max(max(dirt, pave), sand * .6);
-	float puddle = smoothstep(.30, .42, -d.a + wob * .12) * smoothstep(.15, .7, g_wet);
+	vec2 wo = (vec2(vnoise(wp.xz * 1.1), vnoise(wp.xz * 1.1 + 40.)) - .5) * 1.9 + (vec2(vnoise(wp.xz * 3.7 + 9.), vnoise(wp.xz * 3.7 + 70.)) - .5) * .7;
+	float pd = -texture(data, duv + wo * px / m).a; float puddle = smoothstep(.30, .35, pd) * smoothstep(.15, .7, g_wet);
 	float wet = g_wet * mix(.35, 1., bare);
 	c *= mix(1., .62, wet);
 	vec3 vw = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.)).xyz); vec3 e = vec3(0.);
@@ -54,7 +55,7 @@ void fragment() {
 		float fr = pow(1. - clamp(dot(rn, vw), 0., 1.), 3.);
 		vec3 rf = reflect(-vw, rn); rf.y = abs(rf.y);
 		float k = mix(bare * (.06 + .55 * fr) * (1. - joint * .5), .30 + .65 * fr, puddle) * g_wet;
-		e = sky_gradient(rf) * k; c *= 1. - k * .7;
+		vec3 sk = sky_gradient(rf); float band = smoothstep(.50, .56, vnoise(wp.xz * vec2(1.5, 1.1) + TIME * .10)); sk = mix(sk, sk * mix(.50, .74, band), puddle); e = sk * k + g_horizon.rgb * .20 * g_wet * smoothstep(.27, .31, pd) * (1. - smoothstep(.31, .36, pd)) * smoothstep(.15, .7, g_wet); c *= 1. - k * .7;
 	}
 	ALBEDO = c; EMISSION = e;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.)).xyz);

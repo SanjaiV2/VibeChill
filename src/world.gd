@@ -100,6 +100,7 @@ func _lights(p: Vector3) -> void:
 
 func ground(x: float, z: float) -> float:
 	var c = chunks.get(key_at(Vector3(x, 0, z))); return c.height(x, z) if c else gen.sample(x, z).x
+func surface(x: float, z: float) -> Vector4: var c = chunks.get(key_at(Vector3(x, 0, z))); return c.surface(x, z) if c else gen.sample(x, z)
 ## Là où l'on pose le pied : terrain, pont ou ponton
 func height(x: float, z: float, y := 1e9) -> float:
 	var h := ground(x, z)
@@ -123,7 +124,10 @@ func boxes(x: float, z: float) -> Array:
 	for k in _around(x, z): o.append_array(places[k].grid.get(g, []))
 	return o
 ## Repousse un cercle hors des murs
+var bus: Node3D
+func _in_bus(p: Vector3, rad: float) -> bool: return bus != null and absf((bus.global_transform.affine_inverse() * p).x) < 1.2 + rad and absf((bus.global_transform.affine_inverse() * p).z) < 3.75 + rad and p.y < bus.position.y + 2.9
 func collide(p: Vector3, rad: float) -> Vector3:
+	if _in_bus(p, rad): var q := bus.global_transform.affine_inverse() * p; q.x = (1.21 + rad) * (1.0 if q.x > 0 else -1.0); var o := bus.global_transform * q; p.x = o.x; p.z = o.z
 	for b in boxes(p.x, p.z):
 		if p.y > b[4] - .25: continue
 		var v := Vector2(p.x, p.z) - (b[0] as Vector2); var cs := cos(b[1]); var sn := sin(b[1]); var lx := v.x * cs - v.y * sn; var lz := v.x * sn + v.y * cs
@@ -134,6 +138,7 @@ func collide(p: Vector3, rad: float) -> Vector3:
 		p.x = b[0].x + lx * cs + lz * sn; p.z = b[0].y - lx * sn + lz * cs
 	return p
 func blocked(p: Vector3) -> bool:
+	if _in_bus(p, .2): return true
 	for b in boxes(p.x, p.z):
 		if p.y > b[4]: continue
 		var v := Vector2(p.x, p.z) - (b[0] as Vector2); if absf(v.x * cos(b[1]) - v.y * sin(b[1])) < b[2] + .15 and absf(v.x * sin(b[1]) + v.y * cos(b[1])) < b[3] + .15 and maxf(b[2], b[3]) > .6: return true

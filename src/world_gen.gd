@@ -50,6 +50,11 @@ func _secrets(r: RandomNumberGenerator) -> void:
 			var rad := 1 + t / 30 + (1 if n > 1 else 0); var v := Vector2i(r.randi_range(-rad, rad), r.randi_range(-rad, rad))
 			if not secrets.has(v) and type(v.x, v.y) in want[k]: secrets[v] = k; break
 
+static func clean(s: String) -> String:
+	var o := ""
+	for ch in s.strip_edges().to_lower().replace("é", "e").replace("è", "e").replace("ê", "e").replace("à", "a").replace("ç", "c"): o += ch if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") else "-"
+	while o.contains("--"): o = o.replace("--", "-")
+	return o.trim_prefix("-").trim_suffix("-").left(40)
 func rnd(a: int, b: int, c := 0) -> float: return fposmod(sin(a * 127.1 + b * 311.7 + c * 74.7 + sd * .0137) * 43758.5453, 1.0)
 func is_river(i: int) -> bool: return posmod(i - river_col, 5) == 0
 func type(i: int, j: int) -> String:

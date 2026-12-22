@@ -2,12 +2,13 @@ shader_type spatial;
 render_mode specular_disabled, cull_back;
 #include "common.gdshaderinc"
 // Motifs dessinés à la main par le shader : tuiles, planches, pierres, papier. INSTANCE_CUSTOM.rgb = teinte, .a = hasard
+uniform vec4 tint2 : source_color = vec4(0.);
 varying vec3 op;
 varying vec3 on;
 varying flat vec4 cu;
 varying flat float seed;
 void vertex() {
-	op = VERTEX; on = NORMAL; cu = INSTANCE_CUSTOM;
+	op = VERTEX; on = NORMAL; cu = INSTANCE_CUSTOM; if (tint2.a > .5) cu.rgb = tint2.rgb;
 	seed = cu.a * 57. + MODEL_MATRIX[3].x * .37;
 }
 void fragment() {
