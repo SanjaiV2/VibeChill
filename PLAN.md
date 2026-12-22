@@ -39,20 +39,20 @@ Une case est cochée seulement quand elle a été vérifiée dans le jeu qui tou
 - [x] Rivières, mer, ponts, escaliers, torii
 
 ### 3. L'ambiance
-- [ ] Cycle complet : lever, midi, coucher, nuit étoilée, fenêtres allumées
-- [ ] Pluie, sol mouillé qui reflète, flaques, vent
-- [ ] Musique lofi qui change selon l'heure, sons de la nature
+- [x] Cycle complet : lever, midi, coucher, nuit étoilée, fenêtres allumées
+- [x] Pluie, sol mouillé qui reflète, flaques, vent
+- [x] Musique lofi qui change selon l'heure, sons de la nature
 
 ### 4. Les petits plaisirs
-- [ ] Distributeurs (canettes, thé chaud, objets bizarres)
-- [ ] Flaques, chats, bancs, toits, lucioles, ricochets
-- [ ] Mode photo
+- [x] Distributeurs (canettes, thé chaud, objets bizarres)
+- [x] Flaques, chats, bancs, toits, lucioles, ricochets
+- [x] Mode photo
 
 ### 5. Les habitants
-- [ ] Papis, mamies, agriculteurs, éleveurs, enfants, commerçants
-- [ ] Animaux de la ferme
-- [ ] Une routine selon l'heure, des gestes plutôt que des dialogues
+- [x] Papis, mamies, agriculteurs, éleveurs, enfants, commerçants
+- [x] Animaux de la ferme
+- [x] Une routine selon l'heure, des gestes plutôt que des dialogues
 
 ### 6. L'app Mac
-- [ ] Icône, sauvegarde, partage du seed
-- [ ] `VibeChill.app` exportée, lancée et vérifiée
+- [x] Icône, sauvegarde, partage du seed
+- [x] `VibeChill.app` exportée, lancée et vérifiée

@@ -14,7 +14,10 @@ func _ready() -> void:
 	_text(v, "Ce monde", 15, .6); code.text = main.world.gen.code; code.max_length = 40; code.add_theme_font_size_override("font_size", 26); code.add_theme_color_override("font_color", INK); code.add_theme_color_override("caret_color", INK); var e := StyleBoxFlat.new(); e.bg_color = Color(.95, .90, .82); e.set_corner_radius_all(10); e.set_content_margin_all(12); code.add_theme_stylebox_override("normal", e); code.add_theme_stylebox_override("focus", e); code.text_submitted.connect(func(s): _travel(s)); v.add_child(code)
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); v.add_child(h); _btn(h, "Copier", func(): DisplayServer.clipboard_set(code.text); say("Code copié")); _btn(h, "Aller à ce monde", func(): _travel(code.text)); _btn(v, "Partir ailleurs", func(): _travel(main.random_code()))
 	_text(v, "Volume", 15, .6); _slider(v, 0, 1, main.sound.volume, func(x): main.sound.volume = x); _text(v, "Durée d'une journée", 15, .6); _slider(v, 8, 60, main.day_minutes, func(x): main.day_minutes = x; main.day.speed = 24.0 / (x * 60.0)); _btn(v, "Reprendre", func(): toggle(false)); _btn(v, "Quitter", func(): main.save(); get_tree().quit())
-	var t := create_tween(); t.tween_property(veil, "color:a", 0.0, 2.2).set_delay(.4); t.tween_interval(1.6); t.tween_property(title, "modulate:a", 0.0, 1.6); t.parallel().tween_property(sub, "modulate:a", 0.0, 1.6)
+	var calm := 0; var t0 := Time.get_ticks_msec()
+	while calm < 12 and Time.get_ticks_msec() - t0 < 25000: await get_tree().process_frame; calm = calm + 1 if get_process_delta_time() < .04 and main.world.pending.size() < 3 else 0
+	print("PRET %d ms" % (Time.get_ticks_msec()))
+	var t := create_tween(); t.tween_property(veil, "color:a", 0.0, 2.2); t.tween_interval(1.6); t.tween_property(title, "modulate:a", 0.0, 1.6); t.parallel().tween_property(sub, "modulate:a", 0.0, 1.6)
 func _full(c: Control) -> void: c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 func _text(p: Node, s: String, z: int, a: float) -> void: var l := Label.new(); l.text = s; l.add_theme_font_size_override("font_size", z); l.add_theme_color_override("font_color", Color(INK, a + .1)); p.add_child(l)
 func _btn(p: Node, s: String, f: Callable) -> void:

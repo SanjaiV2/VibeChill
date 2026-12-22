@@ -11,7 +11,7 @@ func _ready() -> void:
 	var s := {}
 	if not tool() and FileAccess.file_exists(SAVE): var j = JSON.parse_string(FileAccess.get_file_as_string(SAVE)); if j is Dictionary: s = j
 	sound.volume = float(s.get("volume", .8)); day_minutes = float(s.get("minutes", 20.0)); day.speed = 24.0 / (day_minutes * 60.0); day.clock = float(s.get("clock", 0.0)); day.hour = float(s.get("hour", 17.6))
-	var code: String = opt.get("seed", next_code if next_code != "" else str(s.get("code", random_code()))) if not tool() else opt.get("seed", "kumo-hana-123"); var same: bool = s.get("code", "") == code and next_code == ""; next_code = ""
+	var code: String = next_code if next_code != "" else opt.get("seed", "kumo-hana-123" if tool() else str(s.get("code", random_code()))); var same: bool = s.get("code", "") == code and next_code == ""; next_code = ""
 	world.gen = WorldGen.new(code); day.weather.seed = hash(code); day.weather.frequency = .05
 	var sd := world.gen.sea_dir; day.azimuth = atan2(-sd.y, sd.x) + .22
 	add_child(day); add_child(world); add_child(player); add_child(cam)

@@ -36,8 +36,17 @@ func _ready() -> void:
 	apply()
 
 ## Sur un écran Retina, la 3D est calculée plus petit puis agrandie proprement : 60 images/s partout
+## Résolution 3D : baisse toute seule si le Mac ne tient pas 60 images par seconde
+var budget := 1.75e6; var _ft := 0.0; var _fn := 0; var _warm := 8.0
+func _adapt(dt: float) -> void:
+	_warm -= dt
+	if _warm > 0: return
+	_ft += dt; _fn += 1
+	if _ft < 1.5: return
+	var ms := _ft / _fn * 1000.0; _ft = 0; _fn = 0
+	if ms > 17.6 and budget > .8e6: budget *= .86; _fit()
 func _fit() -> void:
-	var v := get_viewport(); var px := float(DisplayServer.window_get_size().x * DisplayServer.window_get_size().y); var s := clampf(sqrt(1.75e6 / maxf(px, 1)), .5, 1.0)
+	var v := get_viewport(); var px := float(DisplayServer.window_get_size().x * DisplayServer.window_get_size().y); var s := clampf(sqrt(budget / maxf(px, 1)), .5, 1.0)
 	v.scaling_3d_mode = Viewport.SCALING_3D_MODE_METALFX_SPATIAL if s < .99 else Viewport.SCALING_3D_MODE_BILINEAR; v.scaling_3d_scale = s
 
 func _make_clouds() -> void:
@@ -80,7 +89,7 @@ func _make_mountains() -> void:
 
 var clock := 0.0; var weather := FastNoiseLite.new(); var auto_weather := true; var target := 0.0; var streaks: MultiMeshInstance3D
 func _process(dt: float) -> void:
-	hour = fposmod(hour + speed * dt, 24.0); clock += speed * dt
+	_adapt(dt); hour = fposmod(hour + speed * dt, 24.0); clock += speed * dt
 	if auto_weather: target = smoothstep(.24, .42, weather.get_noise_1d(clock * 14.0))
 	rain = move_toward(rain, target, dt * .07); wet = move_toward(wet, 1.0 if rain > .15 else 0.0, dt * (.09 if rain > .15 else .012))
 	_rs.global_shader_parameter_set("g_wind", .85 + .5 * weather.get_noise_1d(clock * 60.0 + 900.0) + rain * .6)

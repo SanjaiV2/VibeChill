@@ -109,3 +109,22 @@ func e() -> void:
 	for x in ["matin", "jour", "soir", "nuit"]:
 		m.sound.volume = .001; m.day.hour = {"matin": 7.0, "jour": 13.0, "soir": 18.0, "nuit": 23.0}[x]; await w(2.5); check("musique " + x, m.sound.music[x].playing and m.sound.music[x].volume_db > -40, "%.0f dB" % m.sound.music[x].volume_db)
 	check("grillons la nuit", m.sound.amb.grillons.playing); check("code propre", WorldGen.clean("  Kumo  Été-12!") == "kumo-ete-12", WorldGen.clean("  Kumo  Été-12!"))
+func key(k: Key, down := true) -> void: var e := InputEventKey.new(); e.physical_keycode = k; e.keycode = k; e.pressed = down; Input.parse_input_event(e)
+func tap(k: Key) -> void: key(k); await w(.12); key(k, false); await w(.12)
+func f() -> void:
+	m.sound.volume = 0.0; m.day.hour = 16.0; var p: Player = m.player; var a := p.position; m.cam.yaw = PI * .5; m.cam.snap()
+	key(KEY_W); await w(1.5); var v1 := p.body.speed; key(KEY_SHIFT); await w(1.2); var v2 := p.body.speed; key(KEY_W, false); key(KEY_SHIFT, false); await w(.8)
+	check("marche au clavier", p.position.distance_to(a) > 2.0, "%.1f m" % p.position.distance_to(a)); check("vitesse marche/course", v1 > 1.2 and v2 > 3.5, "%.1f / %.1f" % [v1, v2]); check("s'arrête", p.body.speed < .1)
+	key(KEY_SPACE); await w(.1); check("saute", p.air); key(KEY_SPACE, false); await w(1.0); check("retombe", not p.air)
+	var y0: float = m.cam.yaw; var mo := InputEventMouseMotion.new(); mo.relative = Vector2(200, 0); Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; await w(.2); Input.parse_input_event(mo); await w(.1); check("souris tourne la vue", absf(m.cam.yaw - y0) > .3)
+	await tap(KEY_ESCAPE); check("Échap ouvre", m.ui.open); await tap(KEY_ESCAPE); check("Échap ferme", not m.ui.open)
+	await tap(KEY_P); check("P photo", m.cam.photo); await tap(KEY_P); check("P ferme", not m.cam.photo)
+	var t := await go("bench", .9); m.play.target = {}; await w(.3); await tap(KEY_E); await w(1.5); check("E assoit sur le banc", not p.seat.is_empty()); key(KEY_W); await w(.4); key(KEY_W, false); check("marcher relève", p.seat.is_empty())
+	# 100 s de marche dans le monde, en accéléré : rien ne doit coincer ni tomber
+	var low := 0; var from := p.position; var nodes0 := 0
+	for i in 12: await put(from.x + i * 120.0, from.z + (i % 3) * 110.0); if absf(p.position.y) > 80 or is_nan(p.position.y): low += 1
+	nodes0 = m.world.chunks.size(); check("longue balade", low == 0); check("mémoire du monde stable", nodes0 < 160 and m.world.places.size() < 40, "%d carrés, %d lieux" % [nodes0, m.world.places.size()])
+func g() -> void:
+	m.sound.volume = 0.0; var tree := get_tree(); var old: String = m.world.gen.code
+	if Engine.has_meta("retour"): check("nouveau monde chargé", old == "umi-neko-7", old); check("secrets du nouveau monde", m.world.gen.secrets.values().has("baleine")); check("au sol", absf(m.player.position.y - m.world.height(m.player.position.x, m.player.position.z)) < .2); await shot("voyage"); return
+	Engine.set_meta("retour", 1); m.ui._travel("Umi neko 7"); await tree.create_timer(30).timeout

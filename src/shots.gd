@@ -19,5 +19,5 @@ func _ready() -> void:
 	get_viewport().get_texture().get_image().save_png(m.opt.shot)
 	times.sort(); var sum := 0.0
 	for x in times: sum += x
-	print("SHOT %s | charge %d ms | %.1f ips | 99%% %.1f ms | %d dessins | %.2f M triangles | %s" % [m.opt.shot.get_file(), load_ms, 1000.0 * times.size() / sum, times[int(times.size() * .99)], Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, get_viewport().get_visible_rect().size])
+	print("SHOT %s | charge %d ms | %.1f ips | 99%% %.1f ms | x%.2f | %d dessins | %.2f M triangles | %s" % [m.opt.shot.get_file(), load_ms, 1000.0 * times.size() / sum, times[int(times.size() * .99)], get_viewport().scaling_3d_scale, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, get_viewport().get_visible_rect().size])
 	get_tree().quit()
