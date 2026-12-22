@@ -1,0 +1,28 @@
+class_name Cam extends Camera3D
+var world: World
+var target: Node3D
+var yaw := 0.0
+var pitch := -.16
+var dist := 5.2
+var focus := Vector3.ZERO
+func _ready() -> void:
+	fov = 48; near = .08; far = 5000
+	var q := MeshInstance3D.new(); var m := QuadMesh.new(); m.size = Vector2(2, 2); q.mesh = m
+	var mat := ShaderMaterial.new(); mat.shader = load("res://shaders/outline.gdshader"); mat.render_priority = -100; q.material_override = mat
+	q.extra_cull_margin = 16000; q.position.z = -1; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(q)
+func snap() -> void: focus = target.position + Vector3.UP * 1.0; tick(0)
+func tick(dt: float) -> void:
+	focus = focus.lerp(target.position + Vector3.UP * 1.0, 1 - exp(-dt * 9))
+	var d := Vector3(0, 0, 1).rotated(Vector3.RIGHT, pitch).rotated(Vector3.UP, yaw)
+	var p := focus + d * dist
+	p.y = maxf(p.y, world.height(p.x, p.z) + .45)
+	position = p; look_at(focus)
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		yaw -= e.relative.x * .0028; pitch = clampf(pitch - e.relative.y * .0024, -1.2, .5)
+	elif e is InputEventMouseButton and e.pressed:
+		if e.button_index == MOUSE_BUTTON_LEFT: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		elif e.button_index == MOUSE_BUTTON_WHEEL_UP: dist = maxf(1.6, dist * .93)
+		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: dist = minf(14, dist * 1.07)
+	elif e is InputEventPanGesture: dist = clampf(dist * (1 + e.delta.y * .04), 1.6, 14)
+	elif e is InputEventKey and e.pressed and e.physical_keycode == KEY_ESCAPE: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
